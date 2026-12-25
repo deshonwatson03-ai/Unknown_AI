@@ -1,54 +1,123 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unknown_AI | Betting Analytics</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNKNOWN AI | Betting Intelligence</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#151d32;--line:#283653;--text:#edf2ff;--muted:#a8b4ca;--accent:#7c9cff;--good:#58d6a3;--bad:#ff8d9b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#172442,var(--bg) 55%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:1000px;margin:auto;padding:24px 16px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-h1{font-size:30px;margin:0;letter-spacing:.3px}.sub{color:var(--muted);margin-top:5px}.status{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--good);font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel{background:rgba(21,29,50,.94);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 35px #0002}
-h2{font-size:18px;margin:0 0 14px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.wide{grid-column:1/-1}label{font-size:12px;color:var(--muted)}
-input,select{width:100%;background:#0d1528;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:12px;font-size:15px;min-width:0}
-button{background:var(--accent);color:#071126;border:0;border-radius:10px;padding:13px 17px;font-weight:750;font-size:15px;width:100%;margin-top:14px}
-.result{display:none}.verdict{font-size:23px;font-weight:800;margin-bottom:12px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#0d1528;border:1px solid var(--line);border-radius:11px;padding:12px}.metric small{display:block;color:var(--muted);margin-bottom:5px}.metric strong{font-size:19px}.note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:14px}
-.good{color:var(--good)}.bad{color:var(--bad)}.error{color:var(--bad);white-space:pre-wrap;margin-top:12px}
-@media(max-width:700px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr 1fr}h1{font-size:25px}}
+:root{--bg:#080b12;--panel:#111722;--line:#222d3c;--text:#f3f6fb;--muted:#8995a7;--green:#39df91;--blue:#62a8ff;--red:#ff6575}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:22px 5%;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--green)}
+.status{font-size:12px;color:var(--muted)}
+main{max-width:1200px;margin:auto;padding:28px 5%}
+h1{font-size:30px;margin:0 0 8px}
+.sub{color:var(--muted);font-size:14px;line-height:1.5}
+.notice{margin:22px 0;padding:14px;border:1px solid #725c27;background:#292313;color:#f6d78a;border-radius:10px;font-size:13px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+.panel,.metric{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px}
+.metric small{color:var(--muted);font-size:12px}
+.metric strong{display:block;font-size:25px;margin-top:10px}
+.section-title{font-size:18px;margin:30px 0 14px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+button,select{background:#192434;color:white;border:1px solid #34445b;padding:12px 15px;border-radius:8px;font-size:13px}
+button{background:var(--green);color:#06130c;font-weight:bold;border:0}
+button:active{opacity:.8}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:14px 10px;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--muted);font-weight:500}
+.table-wrap{overflow-x:auto}
+.tag{padding:5px 8px;border-radius:6px;background:#183629;color:var(--green);font-size:11px}
+.muted{color:var(--muted)}
+.footer{margin-top:30px;padding:18px 0;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.6}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}h1{font-size:25px}}
 </style>
 </head>
-<body><main>
-<header class="top"><div><h1>Unknown_AI</h1><div class="sub">Multi-sport betting analytics · manual analysis</div></div><div class="status" id="status">● Checking system…</div></header>
-<div class="grid">
-<section class="panel"><h2>Analyze a selection</h2>
-<form id="betForm"><div class="fields">
-<div class="field"><label>SPORT</label><select id="sport"><option>NBA</option><option>WNBA</option><option>NCAA Basketball</option><option>NFL</option><option>NCAA Football</option><option>MLB</option><option>NHL</option><option>Soccer</option><option>Tennis</option><option>MMA/UFC</option><option>Golf</option><option>Boxing</option><option>Motorsports</option></select></div>
-<div class="field"><label>EVENT / MATCHUP</label><input id="event" required placeholder="Team A vs Team B"></div>
-<div class="field"><label>MARKET</label><input id="market" required placeholder="Moneyline, points, rebounds…"></div>
-<div class="field"><label>YOUR PICK</label><input id="selection" required placeholder="Team A / Player over 20.5"></div>
-<div class="field"><label>DECIMAL ODDS</label><input id="odds" type="number" min="1.01" step="0.01" value="1.90" required></div>
-<div class="field"><label>YOUR ESTIMATED WIN %</label><input id="prob" type="number" min="0.1" max="99.9" step="0.1" value="55" required></div>
-<div class="field wide"><label>STAKE ($)</label><input id="stake" type="number" min="0" step="0.01" value="10"></div>
-</div><button type="submit">Analyze selection</button></form><div class="error" id="error"></div>
-<div class="note">Enter your own probability estimate. This version does not fetch live stats, injuries, odds, or lineups.</div>
-</section>
-<section class="panel result" id="result"><h2>Analysis</h2><div class="verdict" id="verdict"></div><div class="metrics" id="metrics"></div><div class="note" id="disclaimer"></div></section>
-<section class="panel"><h2>What’s included</h2><p>Manual analysis, expected value, break-even rate, fair odds, quarter-Kelly reference, simulation API, and basic parlay math.</p><p class="note">Automatic scanning and AI-generated predictions are not active yet. Those require verified data feeds and a model trained and tested on historical results.</p></section>
-<section class="panel"><h2>System status</h2><div id="details" class="note">Loading…</div></section>
-</div></main>
+<body>
+<header>
+ <div class="logo">UNKNOWN<span>_AI</span></div>
+ <div class="status">INTELLIGENCE SYSTEM · NBA FIRST</div>
+</header>
+<main>
+ <h1>Betting Intelligence Center</h1>
+ <p class="sub">Independent player projections. Market comparisons. Data-driven decisions.</p>
+
+ <div class="notice">
+  <strong>DEVELOPMENT MODE:</strong> Live sports feeds are not connected yet.
+  No real-time projections or betting edges are being reported. Demo examples below are not betting recommendations.
+ </div>
+
+ <div class="grid">
+  <div class="metric"><small>SPORTS TRACKED</small><strong>NBA</strong></div>
+  <div class="metric"><small>MARKET SOURCES</small><strong>3</strong></div>
+  <div class="metric"><small>LIVE PROPS SCANNED</small><strong>—</strong></div>
+  <div class="metric"><small>SYSTEM STATUS</small><strong style="color:var(--green)">BUILDING</strong></div>
+ </div>
+
+ <div class="section-title">Analysis Controls</div>
+ <div class="panel">
+  <div class="controls">
+   <select id="sport">
+    <option>NBA</option><option>NFL</option><option>MLB</option>
+    <option>NHL</option><option>NCAAB</option><option>Soccer</option>
+   </select>
+   <select id="market">
+    <option>All Player Props</option><option>Points</option>
+    <option>Rebounds</option><option>Assists</option>
+    <option>3-Pointers</option><option>PRA</option>
+   </select>
+   <button onclick="scan()">RUN ANALYSIS</button>
+  </div>
+  <p class="sub" id="message">Waiting for a live data connection.</p>
+ </div>
+
+ <div class="section-title">Market Comparison</div>
+ <div class="panel">
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>PLATFORM</th><th>MARKET</th><th>DATA STATUS</th></tr></thead>
+    <tbody>
+     <tr><td>PrizePicks</td><td>Player projections</td><td class="muted">Not connected</td></tr>
+     <tr><td>Underdog</td><td>Player projections</td><td class="muted">Not connected</td></tr>
+     <tr><td>Kalshi</td><td>Yes / No markets</td><td class="muted">Not connected</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+
+ <div class="section-title">Prop Intelligence</div>
+ <div class="panel">
+  <p class="sub">The analysis engine will evaluate:</p>
+  <p>• Recent player performance and season averages</p>
+  <p>• Minutes, usage, injuries and lineup changes</p>
+  <p>• Opponent defensive matchups</p>
+  <p>• Projection versus available market lines</p>
+  <p>• Implied probability, estimated edge and risk</p>
+  <p>• Cross-platform value comparisons</p>
+  <p>• Automatic NO BET decisions when data is insufficient</p>
+ </div>
+
+ <div class="section-title">System Rules</div>
+ <div class="panel">
+  <p><span class="tag">NO BET</span> when confidence or data quality is insufficient.</p>
+  <p><span class="tag">COMPARE</span> prices and lines across supported platforms.</p>
+  <p><span class="tag">REFRESH</span> target interval: every 5 minutes during active markets.</p>
+  <p><span class="tag">NO AUTO-BETS</span> analysis only. You remain in control of every wager.</p>
+ </div>
+
+ <div class="footer">
+  UNKNOWN AI · Private betting research dashboard<br>
+  This version is a frontend foundation. A connected backend and authorized data sources are required for automatic live analysis.
+ </div>
+</main>
 <script>
-const $=id=>document.getElementById(id);
-const money=n=>'$'+Number(n).toFixed(2);
-async function loadHealth(){try{const r=await fetch('/api/health');const d=await r.json();$('status').textContent='● '+d.status.toUpperCase();$('details').textContent='Version '+d.version+' · Live data: '+(d.live_data_connected?'connected':'not connected')+' · Bet placement: disabled';}catch(e){$('status').textContent='● OFFLINE';$('details').textContent='Could not reach the API.';}}
-$('betForm').addEventListener('submit',async e=>{e.preventDefault();$('error').textContent='';$('result').style.display='none';
-const body={sport:$('sport').value,event:$('event').value,market:$('market').value,selection:$('selection').value,decimal_odds:Number($('odds').value),estimated_probability:Number($('prob').value)/100,stake:Number($('stake').value)};
-try{const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(JSON.stringify(d.detail||d));const a=d.analysis;
-$('verdict').textContent=a.verdict;$('verdict').className='verdict '+(a.verdict==='NO BET'?'bad':'good');
-const rows=[['Break-even', (a.break_even_probability*100).toFixed(2)+'%'],['Your estimate',(a.estimated_probability*100).toFixed(2)+'%'],['Estimated edge',a.edge_percentage_points.toFixed(2)+' pp'],['Expected value',money(a.expected_value)],['Fair odds',a.fair_decimal_odds.toFixed(2)],['¼ Kelly reference',money(a.quarter_kelly_stake_reference)]];
-$('metrics').innerHTML=rows.map(x=>'<div class="metric"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
-$('disclaimer').textContent=d.disclaimer;$('result').style.display='block';
-}catch(err){$('error').textContent='Could not analyze: '+err.message;}
-});
-loadHealth();
-</script></body></html>
+function scan(){
+ document.getElementById("message").textContent =
+ "Analysis engine is waiting for the backend and live sports-market data connection. No live scan has been performed.";
+}
+</script>
+</body>
+</html>
