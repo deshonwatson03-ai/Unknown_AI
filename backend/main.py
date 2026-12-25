@@ -107,3 +107,36 @@ async def nba_standings(season: Optional[int] = None):
         params["season"] = season
 
     return await statyx_get("/nba/standings", params)
+    
+    from nba_api.stats.endpoints import playergamelog
+from nba_api.stats.static import players
+
+@app.get("/api/nba/player-game-logs")
+async def player_game_logs(player_name: str, season: str = "2026-27"):
+    matches = players.find_players_by_full_name(player_name)
+
+    if not matches:
+        raise HTTPException(status_code=404, detail="Player not found.")
+
+    player_id = matches[0]["id"]
+
+    try:
+        logs = playergamelog.PlayerGameLog(
+            player_id=player_id,
+            season=season,
+            season_type_all_star="Regular Season"
+        )
+
+        data = logs.get_data_frames()[0]
+        return {
+            "player": player_name,
+            "season": season,
+            "games": data.to_dict(orient="records")
+        }
+
+    except Exception as exc:
+        print(f"NBA game log error: {type(exc).__name__}: {exc}")
+        raise HTTPException(
+            status_code=502,
+            detail="Could not retrieve NBA game logs."
+        )
