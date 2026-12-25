@@ -57,10 +57,11 @@ async def statyx_get(path: str, params: dict = None):
             status_code=exc.response.status_code,
             detail="The Statyx API rejected the request. Check the API documentation, key, and plan."
         )
-    except httpx.HTTPError:
+    except httpx.HTTPError as exc:
+        print(f"Statyx connection error: {type(exc).__name__}: {exc}")
         raise HTTPException(
             status_code=502,
-            detail="Could not connect to Statyx."
+            detail=f"Could not connect to Statyx: {type(exc).__name__}"
         )
 
 @app.get("/api/nba/players")
