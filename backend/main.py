@@ -125,10 +125,19 @@ async def player_game_logs(player_name: str, season: str = "2026-27"):
 
     try:
         logs = playergamelog.PlayerGameLog(
-            player_id=player_id,
-            season=season,
-            season_type_all_star="Regular Season"
-        )
+    player_id=player_id,
+    season=season,
+    season_type_all_star="Regular Season",
+    timeout=60,
+    headers={
+        "Host": "stats.nba.com",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36",
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Referer": "https://www.nba.com/",
+        "Origin": "https://www.nba.com"
+    }
+)
 
         data = logs.get_data_frames()[0]
         return {
