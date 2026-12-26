@@ -115,40 +115,78 @@ async def nba_standings(season: Optional[int] = None):
 from nba_api.stats.static import players
 
 @app.get("/api/nba/player-game-logs")
-async def player_game_logs(player_name: str, season: str = "2026-27"):
-    matches = players.find_players_by_full_name(player_name)
+async def player_game_logs(player_name: str, season: str = "2026"):
+    import os
+    import httpx
 
-    if not matches:
-        raise HTTPException(status_code=404, detail="Player not found.")
+    api_key = os.getenv("BBS_API_KEY")
 
-    player_id = matches[0]["id"]
+    if not api_key:
+        raise HTTPException(
+            status_code=500,
+            detail="BBS_API_KEY is missing."
+        )
+
+    headers = {"Authorization": f"Bearer {api_key}"}
+    base_url = "https://api.bigballsdata.com/v1"
 
     try:
-        logs = playergamelog.PlayerGameLog(
-    player_id=player_id,
-    season=season,
-    season_type_all_star="Regular Season",
-    timeout=60,
-    headers={
-        "Host": "stats.nba.com",
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36",
-        "Accept": "application/json, text/plain, */*",
-        "Accept-Language": "en-US,en;q=0.9",
-        "Referer": "https://www.nba.com/",
-        "Origin": "https://www.nba.com"
-    }
-)
+        async with httpx.AsyncClient(timeout=30) as client:
+            player_response = await client.get(
+                f"{base_url}/players",
+                params={
+                    "sport": "basketball",
+                    "league": "nba",
+                    "name": player_name
+                },
+                headers=headers
+            )
+            player_response.raise_for_status()
+            player_data = player_response.json().get("data", [])
 
-        data = logs.get_data_frames()[0]
-        return {
-            "player": player_name,
-            "season": season,
-            "games": data.to_dict(orient="records")
-        }
+            if isinstance(player_data, dict):
+                player_data = [player_data]
 
-    except Exception as exc:
-        print(f"NBA game log error: {type(exc).__name__}: {exc}")
+            if not player_data:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Player not found."
+                )
+
+            player_id = player_data[0].get("id")
+
+            if not player_id:
+                raise HTTPException(
+                    status_code=502,
+                    detail="Player ID missing from API response."
+                )
+
+            logs_response = await client.get(
+                f"{base_url}/players/{player_id}/gamelog",
+                params={"season": season, "limit": 50},
+                headers=headers
+            )
+            logs_response.raise_for_status()
+            logs_data = logs_response.json()
+
+            return {
+                "player": player_name,
+                "season": season,
+                "games": logs_data.get("data", []),
+                "meta": logs_data.get("meta")
+            }
+
+    except HTTPException:
+        raise
+    except httpx.HTTPStatusError as exc:
+        print("Big Balls API error:", exc.response.text)
         raise HTTPException(
             status_code=502,
-            detail="Could not retrieve NBA game logs."
+            detail="Big Balls Data rejected the request."
+        )
+    except Exception as exc:
+        print("Big Balls connection error:", str(exc))
+        raise HTTPException(
+            status_code=502,
+            detail="Could not retrieve player game logs."
         )
