@@ -5,6 +5,9 @@ import httpx
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
+from nba_api.stats.endpoints import playergamelog
+from nba_api.stats.static import players
+
 app = FastAPI(title="UNKNOWN_AI API", version="0.1.0")
 
 app.add_middleware(
